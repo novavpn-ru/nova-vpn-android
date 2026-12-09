@@ -23,7 +23,8 @@ jobs:
           gradle-version: "8.9"
 
       - name: Unzip project
-        run: | rm -rf work mkdir work unzip -q "$(ls *.zip | head -n1)" -d work ls -la work 
+        run: 'rm -rf work && mkdir work && unzip -q "$(ls *.zip | head -n1)" -d work && ls -la work'
+
       - name: Build debug APK
         working-directory: work
         run: gradle assembleDebug --no-daemon --stacktrace
