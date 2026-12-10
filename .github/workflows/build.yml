@@ -10,6 +10,7 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -18,12 +19,27 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
       - name: Unzip project
         run: 'rm -rf work && mkdir work && unzip -q "$(ls *.zip | head -n1)" -d work && ls -la work'
+
+      - uses: actions/cache@v4
+        with:
+          path: libbox-cache
+          key: libbox-v1.12.25-arm64-r1
+
+      - name: Build sing-box core
+        run: bash work/ci/libbox.sh
+
+      - name: Add core to app
+        run: 'mkdir -p work/app/libs && cp libbox-cache/libbox.aar work/app/libs/libbox.aar'
 
       - name: Build debug APK
         working-directory: work
